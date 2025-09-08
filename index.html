@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tabungan Bersama</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0a1a3f;
+      color: white;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: #102357;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .photo {
+      margin: 20px 0;
+    }
+
+    .photo img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid white;
+      box-shadow: 0 0 20px rgba(255,255,255,0.4);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #142b5f;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      border-bottom: 2px solid #1e3c8d;
+      padding-bottom: 5px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 45%;
+    }
+
+    button {
+      background: #1e3c8d;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #294fb5;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table th, table td {
+      border: 1px solid #334d94;
+      padding: 10px;
+    }
+
+    table th {
+      background: #1e3c8d;
+    }
+
+    .saldo {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      background: #0f2250;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .delete-btn {
+      background: crimson;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tabungan Bersama</h1>
+    <p>Galang Rizky Setiawan ❤ Putri Septia Bustomi</p>
+  </header>
+
+  <div class="photo">
+<img src="https://i.ibb.co.com/9mwZVvt2/IMG-20250908-171307.jpg" alt="IMG-20250908-171307" border="0"></a>
+  </div>
+
+  <div class="container">
+    <h2>Input Transaksi</h2>
+    <select id="nama">
+      <option value="Galang Rizky Setiawan">Rizky</option>
+      <option value="Putri Septia Bustomi">Tia</option>
+    </select>
+    <select id="tipe">
+      <option value="pemasukan">Pemasukan</option>
+      <option value="pengeluaran">Pengeluaran</option>
+    </select>
+    <input type="number" id="jumlah" placeholder="Jumlah (Rp)">
+    <button onclick="tambahTransaksi()">Simpan</button>
+
+    <div class="saldo" id="saldo">Saldo Saat Ini: Rp 0</div>
+
+    <h2>Riwayat Transaksi</h2>
+    <table id="tabelTransaksi">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Tipe</th>
+          <th>Jumlah</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let saldo = 0;
+    let transaksi = [];
+
+    // Format angka ke Rupiah
+    function formatRupiah(angka) {
+      return "Rp " + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // Update tampilan saldo
+    function updateSaldo() {
+      document.getElementById("saldo").innerText = "Saldo Saat Ini: " + formatRupiah(saldo);
+      localStorage.setItem("saldo", saldo);
+    }
+
+    // Render tabel transaksi
+    function renderTabel() {
+      const tbody = document.querySelector("#tabelTransaksi tbody");
+      tbody.innerHTML = "";
+      transaksi.forEach((t, index) => {
+        let row = `<tr>
+          <td>${t.nama}</td>
+          <td>${t.tipe}</td>
+          <td>${formatRupiah(t.jumlah)}</td>
+          <td><button class="delete-btn" onclick="hapusTransaksi(${index})">Hapus</button></td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+      localStorage.setItem("transaksi", JSON.stringify(transaksi));
+    }
+
+    // Tambah transaksi baru
+    function tambahTransaksi() {
+      let nama = document.getElementById("nama").value;
+      let tipe = document.getElementById("tipe").value;
+      let jumlah = parseInt(document.getElementById("jumlah").value);
+
+      if (!jumlah || jumlah <= 0) {
+        alert("Masukkan jumlah yang valid!");
+        return;
+      }
+
+      if (tipe === "pemasukan") {
+        saldo += jumlah;
+      } else {
+        saldo -= jumlah;
+      }
+
+      transaksi.push({ nama, tipe, jumlah });
+      updateSaldo();
+      renderTabel();
+      document.getElementById("jumlah").value = "";
+    }
+
+    // Hapus transaksi
+    function hapusTransaksi(index) {
+      let t = transaksi[index];
+      if (t.tipe === "pemasukan") {
+        saldo -= t.jumlah;
+      } else {
+        saldo += t.jumlah;
+      }
+      transaksi.splice(index, 1);
+      updateSaldo();
+      renderTabel();
+    }
+
+    // Ambil data dari localStorage saat pertama kali load
+    window.onload = function() {
+      if (localStorage.getItem("saldo")) {
+        saldo = parseInt(localStorage.getItem("saldo"));
+      }
+      if (localStorage.getItem("transaksi")) {
+        transaksi = JSON.parse(localStorage.getItem("transaksi"));
+      }
+      updateSaldo();
+      renderTabel();
+    };
+  </script>
+</body>
+</html>
+
